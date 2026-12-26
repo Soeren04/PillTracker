@@ -1,0 +1,364 @@
+{
+ "images": {
+  "training": 1100,
+  "training_organizer": 3600,
+  "tuning": 150,
+  "test1": 120,
+  "test2": 360
+ },
+ "test1": {
+  "clean": {
+   "containers": {
+    "cases": 330,
+    "correct": 282,
+    "unclear": 48,
+    "false_taken": 0,
+    "of_present": 216,
+    "missed": 0,
+    "of_gone": 114
+   },
+   "compartments": {
+    "cases": 802,
+    "correct": 533,
+    "unclear": 266,
+    "false_taken": 3,
+    "of_present": 400,
+    "missed": 0,
+    "of_gone": 402
+   }
+  },
+  "dark": {
+   "containers": {
+    "cases": 330,
+    "correct": 273,
+    "unclear": 57,
+    "false_taken": 0,
+    "of_present": 216,
+    "missed": 0,
+    "of_gone": 114
+   },
+   "compartments": {
+    "cases": 802,
+    "correct": 406,
+    "unclear": 390,
+    "false_taken": 5,
+    "of_present": 400,
+    "missed": 1,
+    "of_gone": 402
+   }
+  },
+  "blurred": {
+   "containers": {
+    "cases": 330,
+    "correct": 282,
+    "unclear": 48,
+    "false_taken": 0,
+    "of_present": 216,
+    "missed": 0,
+    "of_gone": 114
+   },
+   "compartments": {
+    "cases": 802,
+    "correct": 488,
+    "unclear": 308,
+    "false_taken": 6,
+    "of_present": 400,
+    "missed": 0,
+    "of_gone": 402
+   }
+  },
+  "grayscale": {
+   "containers": {
+    "cases": 330,
+    "correct": 281,
+    "unclear": 49,
+    "false_taken": 0,
+    "of_present": 216,
+    "missed": 0,
+    "of_gone": 114
+   },
+   "compartments": {
+    "cases": 802,
+    "correct": 424,
+    "unclear": 371,
+    "false_taken": 6,
+    "of_present": 400,
+    "missed": 1,
+    "of_gone": 402
+   }
+  },
+  "noisy": {
+   "containers": {
+    "cases": 330,
+    "correct": 283,
+    "unclear": 47,
+    "false_taken": 0,
+    "of_present": 216,
+    "missed": 0,
+    "of_gone": 114
+   },
+   "compartments": {
+    "cases": 802,
+    "correct": 437,
+    "unclear": 358,
+    "false_taken": 5,
+    "of_present": 400,
+    "missed": 2,
+    "of_gone": 402
+   }
+  },
+  "compartments_by_lid": {
+   "open": {
+    "cases": 197,
+    "correct": 181,
+    "unclear": 16,
+    "false_taken": 0,
+    "of_present": 104,
+    "missed": 0,
+    "of_gone": 93
+   },
+   "clear_lid_not_open": {
+    "cases": 519,
+    "correct": 350,
+    "unclear": 166,
+    "false_taken": 3,
+    "of_present": 251,
+    "missed": 0,
+    "of_gone": 268
+   },
+   "frosted_lid_not_open": {
+    "cases": 86,
+    "correct": 2,
+    "unclear": 84,
+    "false_taken": 0,
+    "of_present": 45,
+    "missed": 0,
+    "of_gone": 41
+   }
+  },
+  "empty_under_clear_lid": {
+   "cases": 268,
+   "correct": 154,
+   "unclear": 114,
+   "false_taken": 0,
+   "of_present": 0,
+   "missed": 0,
+   "of_gone": 268
+  },
+  "rest_under_clear_lid": {
+   "cases": 92,
+   "correct": 56,
+   "unclear": 33,
+   "false_taken": 3,
+   "of_present": 92,
+   "missed": 0,
+   "of_gone": 0
+  },
+  "one_or_two_tablets_left": {
+   "cases": 152,
+   "correct": 95,
+   "unclear": 54,
+   "false_taken": 3,
+   "of_present": 152,
+   "missed": 0,
+   "of_gone": 0
+  }
+ },
+ "test2": {
+  "clean": {
+   "containers": {
+    "cases": 1079,
+    "correct": 1073,
+    "unclear": 6,
+    "false_taken": 0,
+    "of_present": 1039,
+    "missed": 0,
+    "of_gone": 40
+   },
+   "compartments": {
+    "cases": 2476,
+    "correct": 1776,
+    "unclear": 699,
+    "false_taken": 0,
+    "of_present": 1205,
+    "missed": 1,
+    "of_gone": 1271
+   }
+  },
+  "dark": {
+   "containers": {
+    "cases": 1079,
+    "correct": 1058,
+    "unclear": 21,
+    "false_taken": 0,
+    "of_present": 1039,
+    "missed": 0,
+    "of_gone": 40
+   },
+   "compartments": {
+    "cases": 2476,
+    "correct": 1452,
+    "unclear": 1023,
+    "false_taken": 0,
+    "of_present": 1205,
+    "missed": 1,
+    "of_gone": 1271
+   }
+  },
+  "blurred": {
+   "containers": {
+    "cases": 1079,
+    "correct": 1066,
+    "unclear": 13,
+    "false_taken": 0,
+    "of_present": 1039,
+    "missed": 0,
+    "of_gone": 40
+   },
+   "compartments": {
+    "cases": 2476,
+    "correct": 1742,
+    "unclear": 732,
+    "false_taken": 2,
+    "of_present": 1205,
+    "missed": 0,
+    "of_gone": 1271
+   }
+  },
+  "grayscale": {
+   "containers": {
+    "cases": 1079,
+    "correct": 1072,
+    "unclear": 7,
+    "false_taken": 0,
+    "of_present": 1039,
+    "missed": 0,
+    "of_gone": 40
+   },
+   "compartments": {
+    "cases": 2476,
+    "correct": 1520,
+    "unclear": 956,
+    "false_taken": 0,
+    "of_present": 1205,
+    "missed": 0,
+    "of_gone": 1271
+   }
+  },
+  "noisy": {
+   "containers": {
+    "cases": 1079,
+    "correct": 1075,
+    "unclear": 4,
+    "false_taken": 0,
+    "of_present": 1039,
+    "missed": 0,
+    "of_gone": 40
+   },
+   "compartments": {
+    "cases": 2476,
+    "correct": 1538,
+    "unclear": 937,
+    "false_taken": 0,
+    "of_present": 1205,
+    "missed": 1,
+    "of_gone": 1271
+   }
+  },
+  "compartments_by_lid": {
+   "open": {
+    "cases": 580,
+    "correct": 557,
+    "unclear": 23,
+    "false_taken": 0,
+    "of_present": 259,
+    "missed": 0,
+    "of_gone": 321
+   },
+   "clear_lid_not_open": {
+    "cases": 1422,
+    "correct": 1219,
+    "unclear": 202,
+    "false_taken": 0,
+    "of_present": 743,
+    "missed": 1,
+    "of_gone": 679
+   },
+   "frosted_lid_not_open": {
+    "cases": 474,
+    "correct": 0,
+    "unclear": 474,
+    "false_taken": 0,
+    "of_present": 203,
+    "missed": 0,
+    "of_gone": 271
+   }
+  },
+  "empty_under_clear_lid": {
+   "cases": 679,
+   "correct": 501,
+   "unclear": 177,
+   "false_taken": 0,
+   "of_present": 0,
+   "missed": 1,
+   "of_gone": 679
+  },
+  "rest_under_clear_lid": {
+   "cases": 12,
+   "correct": 11,
+   "unclear": 1,
+   "false_taken": 0,
+   "of_present": 12,
+   "missed": 0,
+   "of_gone": 0
+  },
+  "one_or_two_tablets_left": {
+   "cases": 27,
+   "correct": 24,
+   "unclear": 3,
+   "false_taken": 0,
+   "of_present": 27,
+   "missed": 0,
+   "of_gone": 0
+  }
+ },
+ "day_status_last_image": {
+  "door_openings": 60,
+  "correct": 42,
+  "unclear": 17,
+  "wrong": 1
+ },
+ "without_network": {
+  "containers": {
+   "cases": 1079,
+   "correct": 1073,
+   "unclear": 5,
+   "false_taken": 1,
+   "of_present": 1039,
+   "missed": 0,
+   "of_gone": 40
+  },
+  "compartments": {
+   "cases": 2476,
+   "correct": 1120,
+   "unclear": 663,
+   "false_taken": 674,
+   "of_present": 1205,
+   "missed": 19,
+   "of_gone": 1271
+  },
+  "containers_grayscale": {
+   "cases": 1079,
+   "correct": 678,
+   "unclear": 191,
+   "false_taken": 203,
+   "of_present": 1039,
+   "missed": 7,
+   "of_gone": 40
+  }
+ },
+ "milliseconds_per_image": {
+  "median": 19.4,
+  "p95": 36.8
+ }
+}
