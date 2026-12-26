@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use PillTracker, please cite it as below."
+type: software
+title: "PillTracker: detecting taken medication in a cabinet from a camera image"
+authors:
+  - alias: Soeren04
+repository-code: "https://github.com/Soeren04/PillTracker"
+license: MIT
+version: 1.0.0
+date-released: 2026-12-26
