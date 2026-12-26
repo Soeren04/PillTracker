@@ -1,0 +1,7 @@
+file,spot1,spot2,spot3,compartment1,compartment2,compartment3,compartment4,compartment5,compartment6,compartment7
+wednesday_not_taken.jpg,A,B,D,empty,empty,full,full,full,full,full
+wednesday_taken.jpg,A,B,D,empty,empty,empty,full,full,full,full
+wrong_day_taken.jpg,A,B,D,empty,empty,full,empty,full,full,full
+container_b_missing.jpg,A,empty,D,empty,empty,empty,empty,empty,full,full
+low_light.jpg,A,B,D,empty,empty,empty,empty,full,full,full
+frosted_lid.jpg,A,B,D,empty,empty,empty,empty,full,full,full
