@@ -1,0 +1,77 @@
+{
+  "name": "PillTracker",
+  "version": "1.0.0",
+  "license": "MIT",
+  "opset": 20,
+  "input": {
+    "name": "crops",
+    "shape": [
+      "n",
+      64,
+      64,
+      3
+    ],
+    "size": 64,
+    "type": "float32",
+    "range": [
+      0,
+      255
+    ],
+    "color": "RGB",
+    "normalization": "none, brightness is balanced inside the network"
+  },
+  "output": {
+    "name": "probabilities",
+    "shape": [
+      "n",
+      7
+    ]
+  },
+  "classes": [
+    "container_a",
+    "container_b",
+    "container_d",
+    "spot_empty",
+    "compartment_full",
+    "compartment_empty",
+    "unusable"
+  ],
+  "allowed": {
+    "containers": [
+      "container_a",
+      "container_b",
+      "container_d",
+      "spot_empty",
+      "unusable"
+    ],
+    "compartments": [
+      "compartment_full",
+      "compartment_empty",
+      "unusable"
+    ]
+  },
+  "thresholds": {
+    "containers": 0.5,
+    "compartments": 0.935
+  },
+  "training": {
+    "images": 1100,
+    "organizer_images": 3600,
+    "tuning_images": 150,
+    "epochs": 60,
+    "seed": 1,
+    "temperature": 1.0599,
+    "parameters": 209943,
+    "crops": {
+      "container_a": 627,
+      "container_b": 600,
+      "container_d": 628,
+      "spot_empty": 897,
+      "compartment_full": 13388,
+      "compartment_empty": 13481,
+      "unusable": 5994
+    },
+    "data": "rendered images only"
+  },
+  "sha256": "31eb16cf9a15bd407cf0cd6b07e5008b7ace40d9ac806a8d59f12f2fc4cc3203"
+}
