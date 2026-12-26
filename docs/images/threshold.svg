@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 376" width="760" height="376" role="img" aria-label="Threshold, answers and mistakes" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="760" height="376" rx="12" fill="#ffffff"/>
+<text x="24" y="36" font-size="18" fill="#16242e" text-anchor="start" font-weight="600">A higher threshold means fewer answers and fewer mistakes</text>
+<text x="24" y="58" font-size="13" fill="#5b6b76" text-anchor="start" font-weight="400">Test 2, 360 rendered images. The dashed line is the threshold in use, chosen on separate images.</text>
+<text x="64" y="92" font-size="14" fill="#16242e" text-anchor="start" font-weight="600">Containers</text>
+<line x1="64" x2="354" y1="300" y2="300" stroke="#d5dadd"/>
+<text x="56" y="304" font-size="11" fill="#5b6b76" text-anchor="end" font-weight="400">0%</text>
+<line x1="64" x2="354" y1="252.5" y2="252.5" stroke="#d5dadd"/>
+<text x="56" y="256.5" font-size="11" fill="#5b6b76" text-anchor="end" font-weight="400">25%</text>
+<line x1="64" x2="354" y1="205.0" y2="205.0" stroke="#d5dadd"/>
+<text x="56" y="209.0" font-size="11" fill="#5b6b76" text-anchor="end" font-weight="400">50%</text>
+<line x1="64" x2="354" y1="157.5" y2="157.5" stroke="#d5dadd"/>
+<text x="56" y="161.5" font-size="11" fill="#5b6b76" text-anchor="end" font-weight="400">75%</text>
+<line x1="64" x2="354" y1="110" y2="110" stroke="#d5dadd"/>
+<text x="56" y="114" font-size="11" fill="#5b6b76" text-anchor="end" font-weight="400">100%</text>
+<text x="64.0" y="318" font-size="11" fill="#5b6b76" text-anchor="middle" font-weight="400">0.5</text>
+<text x="121.99999999999999" y="318" font-size="11" fill="#5b6b76" text-anchor="middle" font-weight="400">0.6</text>
+<text x="179.99999999999997" y="318" font-size="11" fill="#5b6b76" text-anchor="middle" font-weight="400">0.7</text>
+<text x="238.00000000000003" y="318" font-size="11" fill="#5b6b76" text-anchor="middle" font-weight="400">0.8</text>
+<text x="296.0" y="318" font-size="11" fill="#5b6b76" text-anchor="middle" font-weight="400">0.9</text>
+<text x="354.0" y="318" font-size="11" fill="#5b6b76" text-anchor="middle" font-weight="400">1.0</text>
+<line x1="64.0" x2="64.0" y1="110" y2="300" stroke="#16242e" stroke-dasharray="4 4"/>
+<polyline fill="none" stroke="#1f5f8b" stroke-width="2.5" points="64.0,111.1 93.0,111.1 122.0,111.1 151.0,111.1 180.0,111.1 209.0,111.2 238.0,111.4 267.0,111.6 296.0,111.8 325.0,111.9 330.8,111.9 336.6,112.1 342.4,112.3 348.2,112.5 351.1,113.2"/>
+<polyline fill="none" stroke="#c0392b" stroke-width="2.5" points="64.0,300.0 93.0,300.0 122.0,300.0 151.0,300.0 180.0,300.0 209.0,300.0 238.0,300.0 267.0,300.0 296.0,300.0 325.0,300.0 330.8,300.0 336.6,300.0 342.4,300.0 348.2,300.0 351.1,300.0"/>
+<text x="434" y="92" font-size="14" fill="#16242e" text-anchor="start" font-weight="600">Compartments</text>
+<line x1="434" x2="724" y1="300" y2="300" stroke="#d5dadd"/>
+<text x="426" y="304" font-size="11" fill="#5b6b76" text-anchor="end" font-weight="400">0%</text>
+<line x1="434" x2="724" y1="252.5" y2="252.5" stroke="#d5dadd"/>
+<text x="426" y="256.5" font-size="11" fill="#5b6b76" text-anchor="end" font-weight="400">25%</text>
+<line x1="434" x2="724" y1="205.0" y2="205.0" stroke="#d5dadd"/>
+<text x="426" y="209.0" font-size="11" fill="#5b6b76" text-anchor="end" font-weight="400">50%</text>
+<line x1="434" x2="724" y1="157.5" y2="157.5" stroke="#d5dadd"/>
+<text x="426" y="161.5" font-size="11" fill="#5b6b76" text-anchor="end" font-weight="400">75%</text>
+<line x1="434" x2="724" y1="110" y2="110" stroke="#d5dadd"/>
+<text x="426" y="114" font-size="11" fill="#5b6b76" text-anchor="end" font-weight="400">100%</text>
+<text x="434.0" y="318" font-size="11" fill="#5b6b76" text-anchor="middle" font-weight="400">0.5</text>
+<text x="492.0" y="318" font-size="11" fill="#5b6b76" text-anchor="middle" font-weight="400">0.6</text>
+<text x="550.0" y="318" font-size="11" fill="#5b6b76" text-anchor="middle" font-weight="400">0.7</text>
+<text x="608.0" y="318" font-size="11" fill="#5b6b76" text-anchor="middle" font-weight="400">0.8</text>
+<text x="666.0" y="318" font-size="11" fill="#5b6b76" text-anchor="middle" font-weight="400">0.9</text>
+<text x="724.0" y="318" font-size="11" fill="#5b6b76" text-anchor="middle" font-weight="400">1.0</text>
+<line x1="686.3000000000001" x2="686.3000000000001" y1="110" y2="300" stroke="#16242e" stroke-dasharray="4 4"/>
+<polyline fill="none" stroke="#1f5f8b" stroke-width="2.5" points="434.0,153.1 463.0,154.0 492.0,154.7 521.0,155.7 550.0,156.6 579.0,157.3 608.0,158.4 637.0,160.1 666.0,161.8 695.0,164.8 700.8,166.2 706.6,167.9 712.4,170.9 718.2,177.4 721.1,185.5"/>
+<polyline fill="none" stroke="#c0392b" stroke-width="2.5" points="434.0,298.5 463.0,298.6 492.0,298.6 521.0,298.7 550.0,299.1 579.0,299.3 608.0,299.5 637.0,299.7 666.0,299.8 695.0,299.9 700.8,299.9 706.6,300.0 712.4,300.0 718.2,300.0 721.1,300.0"/>
+<rect x="64" y="346" width="14" height="4" fill="#1f5f8b"/>
+<text x="86" y="353" font-size="13" fill="#16242e" text-anchor="start" font-weight="400">regions with an answer</text>
+<rect x="270" y="346" width="14" height="4" fill="#c0392b"/>
+<text x="292" y="353" font-size="13" fill="#16242e" text-anchor="start" font-weight="400">wrong answers among them</text>
+<text x="724" y="353" font-size="12" fill="#5b6b76" text-anchor="end" font-weight="400">x axis: threshold</text>
+</svg>
