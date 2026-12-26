@@ -1,0 +1,20 @@
+name: Suggestion
+description: An idea for the model, the code or the documentation
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help?
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: How would we know it is done?

@@ -1,0 +1,14 @@
+[
+  {"name": "bug", "color": "d73a4a", "description": "Something does not work as described"},
+  {"name": "enhancement", "color": "2f9e68", "description": "New feature or improvement"},
+  {"name": "question", "color": "8a63d2", "description": "Further information is requested"},
+  {"name": "documentation", "color": "0075ca", "description": "README, model card or comments"},
+  {"name": "model", "color": "1f5f8b", "description": "Weights, architecture or thresholds"},
+  {"name": "data", "color": "e87722", "description": "Images, labels or regions"},
+  {"name": "accuracy", "color": "b60205", "description": "Wrong or too many unclear answers"},
+  {"name": "fine-tuning", "color": "fbca04", "description": "Training on your own images"},
+  {"name": "web", "color": "5ab0c4", "description": "Browser example"},
+  {"name": "integration", "color": "5319e7", "description": "Use in other projects, for example smart homes"},
+  {"name": "good first issue", "color": "7057ff", "description": "Small and well described"},
+  {"name": "wontfix", "color": "cfd3d7", "description": "Will not be worked on"}
+]
