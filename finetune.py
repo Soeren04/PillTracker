@@ -190,7 +190,7 @@ def main():
 
     out.mkdir(parents=True, exist_ok=True)
     torch.onnx.export(net, (torch.zeros(10, size, size, 3),), str(out / "model.onnx"), input_names=["crops"],
-                      output_names=["probabilities"], dynamic_shapes=({0: torch.export.Dim("n")},), dynamo=True, external_data=False)
+                      output_names=["probabilities"], dynamic_shapes=({0: torch.export.Dim("n")},), dynamo=True, external_data=False, verbose=False)
     strip_metadata(out / "model.onnx")
     info.update(version=info["version"] + "-finetuned", sha256=hashlib.sha256((out / "model.onnx").read_bytes()).hexdigest())
     info.pop("training", None)

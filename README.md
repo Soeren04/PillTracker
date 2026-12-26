@@ -2,6 +2,9 @@
 
 # PillTracker
 
+[![Tests](https://github.com/Soeren04/PillTracker/actions/workflows/tests.yml/badge.svg)](https://github.com/Soeren04/PillTracker/actions/workflows/tests.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 PillTracker looks at a camera image of a medicine cabinet and tells which of three containers is missing and which compartments of a weekly pill organizer are empty. It is a small neural network that runs offline in Python or in the browser, and when it is not sure, it says “unclear”.
 
 It detects whether tablets were **taken out**. It is not an app for logging your medication, and it cannot see whether somebody swallowed a tablet.
@@ -80,7 +83,7 @@ The values above show the format. `regions` contains all ten regions.
 python -m http.server 8000 --protocol HTTP/1.1     # Python 3.10: leave out --protocol
 ```
 
-Then open <http://localhost:8000/examples/web/>. In your own page:
+Then open <http://localhost:8000/examples/web/>. A larger example is the medicine cabinet in this [3D apartment](https://github.com/Soeren04/AALVisualization), where the same network judges the picture of a virtual camera. In your own page:
 
 ```js
 import { PillTracker } from './pilltracker.js';
