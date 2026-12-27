@@ -23,7 +23,7 @@ There is nothing to configure for the broker. The app gets its login from the Su
 
 ## Try the network in 3D
 
-Select **Open web UI** on the page of the app. Click a container or a compartment in the 3D cabinet to take it out or put it back. The page takes a picture from the place of the camera, the app judges it, and next to it you see what the network recognises and which neurons light up. Below you can start the benchmark. This changes no sensor and triggers no automation.
+Select **Open web UI** on the page of the app. Click a container or a compartment in the 3D cabinet to take it out or put it back. The page takes a picture from the place of the camera, the app judges it, and next to it you see what the network recognises. The dots show real values of 15 selected channels, the network itself is much larger. A box shows its size and training. Below you can start the benchmark. This changes no sensor and triggers no automation.
 
 To show the page in a dashboard, add a **Webpage** card with the address `/app/9e7973ef_pilltracker`, best in a view of the type **Panel**. The number belongs to the address of this repository and is the same for everyone who adds it as written above. The page takes over the colours of your theme and speaks English and German. If you do not stay logged in to Home Assistant, the card may ask you to log in again.
 

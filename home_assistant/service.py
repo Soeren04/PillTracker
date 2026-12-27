@@ -31,7 +31,7 @@ from pilltracker import COMPARTMENTS, CONTAINERS, DAYS, PillTracker, check_regio
 
 log = logging.getLogger("pilltracker")
 HERE = pathlib.Path(__file__).resolve().parent
-VERSION, T = "1.0.1", "pilltracker"
+VERSION, T = "1.0.2", "pilltracker"
 DAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 MAX_AGE = 60  # seconds. Nobody waits for the answer any longer, so no image is taken either
 

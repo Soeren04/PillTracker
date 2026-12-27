@@ -1,6 +1,7 @@
 """The page behind "Open web UI". Home Assistant passes it on after login (ingress), the app opens no port of its own.
 
 GET  a file from the folder web
+GET  network      size and training of the network
 GET  benchmark    state of the benchmark
 POST benchmark    start it
 POST look         judge a picture of the 3D cabinet, see explain.py
@@ -46,6 +47,8 @@ def server(service, version, port=PORT):
                 return
             if name == "benchmark":
                 self.json(service.benchmark_state)
+            elif name == "network":
+                self.json(service.explainer.facts)
             elif name not in FILES:
                 self.answer(404)
             elif self.headers.get("If-None-Match") == f'"{version}"':

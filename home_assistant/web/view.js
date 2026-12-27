@@ -34,10 +34,7 @@ export function newView(canvas, calm) {
     const search = clamp((t - SEARCH[0]) / (SEARCH[1] - SEARCH[0])), waits = !data && !given && t > SEARCH[1];
     const line = waits ? 0.5 - 0.5 * Math.cos((t - SEARCH[1]) * 3 + Math.PI) : search; // keeps searching until the answer comes
     if (search < 1 || waits) {
-      const y = line * ph, glow = g.createLinearGradient(0, y - 46, 0, y);
-      glow.addColorStop(0, css(THERE, 0)); glow.addColorStop(1, css(THERE, 0.42));
-      g.fillStyle = glow; g.fillRect(px, y - 46, pw, 46);
-      g.fillStyle = '#d8fffa'; g.fillRect(px, y - 1.5, pw, 3);
+      g.fillStyle = css(THERE); g.fillRect(px, line * ph - 1, pw, 2); // only a line, the image keeps its colours
     }
     let from = null;
     for (const [name, corners] of Object.entries(regions)) {
@@ -49,7 +46,7 @@ export function newView(canvas, calm) {
       const open = calm.matches ? 1 : soft((t - SEARCH[0] - (my / ph) * (SEARCH[1] - SEARCH[0])) / 0.16);
       if (!open) continue;
       const { word, kind } = data.regions[name], c = kind === 'there' ? THERE : kind === 'gone' ? GONE : UNCLEAR, k = mix(1.5, 1, open), hw = ((r - l) / 2) * k, hh = ((u - o) / 2) * k, w = Math.min(hw, hh) * 0.55;
-      g.globalAlpha = open * (n > 0 && !chosen ? mix(1, 0.55, soft(n / 0.3)) : 1);
+      g.globalAlpha = open;
       if (chosen) { g.fillStyle = css(c, 0.16); g.fillRect(mx - hw, my - hh, 2 * hw, 2 * hh); }
       g.strokeStyle = css(c); g.lineWidth = chosen ? 3.5 : 2; g.lineCap = g.lineJoin = 'round';
       g.beginPath();
@@ -64,7 +61,6 @@ export function newView(canvas, calm) {
       g.fillStyle = '#0e2a30'; g.fillText(word, mx, ty + s * 0.05);
       g.globalAlpha = 1;
     }
-    if (t < 0.3) { g.fillStyle = `rgba(255,255,255,${0.95 * (1 - t / 0.3) ** 2})`; g.fillRect(px, 0, pw, ph); }
     g.restore();
 
     // ---------- Network

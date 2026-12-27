@@ -5,14 +5,15 @@ import { RoomEnvironment } from './three/RoomEnvironment.js';
 import { newCamera, PITCH, SPOTS } from './camera.js';
 import { newView } from './view.js';
 import { theme } from './theme.js';
-import { T } from './texts.js';
+import { T, number } from './texts.js';
 import './benchmark.js';
 
-const $ = (s) => document.querySelector(s), stage = $('#stage'), canvas = stage.querySelector('canvas'), title = $('#net h2'), tip = $('#tip'), list = $('#parts');
+const $ = (s) => document.querySelector(s), stage = $('#stage'), canvas = stage.querySelector('canvas'), title = $('#net h2'), tip = $('#tip'), list = $('#parts'), facts = $('#facts');
 const calm = matchMedia('(prefers-reduced-motion: reduce)'), view = newView($('#net canvas'), calm);
 const soft = (t) => t * t * (3 - 2 * t), LETTERS = ['A', 'B', 'D'], DEG = Math.PI / 180;
 theme(view.colours);
 title.textContent = T.loading;
+$('#note').textContent = T.note;
 
 try { await start(); } catch (error) { console.error(error); title.textContent = T.noGraphics; }
 
@@ -130,7 +131,7 @@ async function start() {
     if (!d) return;
     const [x, y, z] = d.letter ? [SPOTS[d.index], 0.044, 0.275] : [0.0695 - d.day * PITCH, 0.136, 0.055], p = camera.toWorld(x, y, z).project(eye), w = canvas.clientWidth;
     tip.textContent = label(d);
-    tip.style.top = `${((1 - p.y) / 2) * canvas.clientHeight}px`;
+    tip.style.top = `${canvas.offsetTop + ((1 - p.y) / 2) * canvas.clientHeight}px`;
     tip.style.left = `${Math.min(w - tip.offsetWidth / 2 - 8, Math.max(tip.offsetWidth / 2 + 8, ((p.x + 1) / 2) * w))}px`;
   }
   canvas.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') hint(under(e)); });
@@ -156,13 +157,12 @@ async function start() {
     if (moving) draw();
   }
   const { min, max } = new THREE.Box3().setFromObject(part('body')), outline = [min, max].flatMap((x) => [min, max].flatMap((y) => [min, max].map((z) => new THREE.Vector3(x.x, y.y, z.z))));
-  function fit() {
-    const w = stage.clientWidth, h = stage.clientHeight;
-    if (!w || !h) return;
+  // As close as possible with the whole cabinet in the picture
+  function frameCabinet(w, h, top) {
+    canvas.style.top = `${top}px`; canvas.style.height = `${h}px`;
     renderer.setSize(w, h, false);
     eye.aspect = w / h;
     eye.clearViewOffset();
-    // As close as possible with the whole cabinet in the picture
     let near = 0.5, far = 8, seen;
     for (let i = 0; i < 20; i++) {
       const r = (near + far) / 2, up = (w < 480 ? 70 : 62) * DEG;
@@ -173,6 +173,19 @@ async function start() {
       if (seen.max.x - seen.min.x < 2 - 48 / w && seen.max.y - seen.min.y < 2 - 48 / h) far = r; else near = r;
     }
     eye.setViewOffset(w, h, ((seen.min.x + seen.max.x) / 4) * w, (-(seen.min.y + seen.max.y) / 4) * h, w, h);
+  }
+  function fit() {
+    const w = stage.clientWidth, h = stage.clientHeight;
+    if (!w || !h) return;
+    frameCabinet(w, h, 0);
+    if (!facts.hidden) {
+      // The box lies on the top board if it fits between its edges, otherwise the cabinet makes room for it
+      facts.className = ''; facts.style.cssText = '';
+      const corner = (x, z) => { const p = new THREE.Vector3(x, max.y, z).project(eye); return [((p.x + 1) / 2) * w, ((1 - p.y) / 2) * h]; };
+      const [left, back] = corner(max.x, min.z), [right] = corner(max.x, max.z), [wide, front] = corner(min.x, min.z);
+      if (facts.offsetWidth < Math.abs(right - left) + Math.abs(wide - left) - 24 && facts.offsetHeight < front - back - 12) facts.style.cssText = `left: ${(left + right) / 2}px; top: ${(back + front) / 2}px`;
+      else { facts.className = 'above'; const room = facts.offsetTop + facts.offsetHeight; frameCabinet(w, h - room, room); }
+    }
     draw();
   }
   for (const d of things) pose(d);
@@ -180,4 +193,15 @@ async function start() {
   new ResizeObserver(fit).observe(stage);
   fit();
   canvas.addEventListener('webglcontextrestored', draw);
+
+  // The numbers of the network come from the app, which reads them from the model
+  const known = await fetch('network').then((a) => a.json()), form = { bytes: (x) => `${number(Math.round(x / 1000))}\u00a0KB`, pixels: (x) => `${x}\u00a0×\u00a0${x}` };
+  facts.querySelector('h3').textContent = T.network;
+  for (const [name, words] of Object.entries(T.facts)) {
+    const row = document.createElement('div');
+    row.append(Object.assign(document.createElement('dt'), { textContent: words }), Object.assign(document.createElement('dd'), { textContent: form[name] ? form[name](known[name]) : number(known[name]) }));
+    facts.querySelector('dl').append(row);
+  }
+  facts.hidden = false;
+  fit();
 }

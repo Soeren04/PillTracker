@@ -256,6 +256,19 @@ class Page(unittest.TestCase):
         for path in ("service.py", "../service.py", "%2e%2e/service.py", "three", "data/options.json"):
             self.assertEqual(self.ask(path)[0], 404, path)
 
+    def test_numbers_shown_match_the_model(self):
+        status, body = self.ask("network")
+        facts, info = json.loads(body), json.loads((ROOT / "model" / "model.json").read_text(encoding="utf-8"))
+        readme, card = ((ROOT / name).read_text(encoding="utf-8") for name in ("README.md", "MODEL_CARD.md"))
+        self.assertEqual((status, facts["bytes"], facts["pixels"]), (200, (ROOT / "model" / "model.onnx").stat().st_size, self.service.tracker.session.get_inputs()[0].shape[1]))
+        self.assertEqual((facts["parameters"], facts["images"]), (info["training"]["parameters"], info["training"]["images"] + info["training"]["organizer_images"]))
+        self.assertIn(f"| Parameters | {facts['parameters']:,} |", readme)
+        self.assertIn(f"| File size | {facts['bytes'] / 1000:.0f} KB |", readme)
+        self.assertEqual(facts["layers"], readme.count("| Convolution 3 × 3, ReLU |"))
+        self.assertIn("seven convolutions, trained from random weights", card)
+        texts = (APP / "web" / "texts.js").read_text(encoding="utf-8")
+        self.assertEqual([texts.count(f" {name}: '") for name in facts], [2] * len(facts))  # English and German, nothing missing
+
     def test_only_home_assistant_may_ask(self):
         web.GATE = "172.30.32.2"
         self.assertEqual([self.ask("")[0], self.ask("look", b"")[0], self.ask("benchmark", b"")[0]], [403] * 3)
