@@ -9,8 +9,8 @@ const THERE = [63, 224, 207], GONE = [255, 200, 87], UNCLEAR = [205, 220, 225]; 
 const SEARCH = [0.12, 0.75], FLOW = 0.3, LAYER = 0.2, ANSWER = FLOW + 3 * LAYER, END = ANSWER + 0.3;
 
 export function newView(canvas, calm) {
-  const g = canvas.getContext('2d'), photo = document.createElement('canvas');
-  let look = null, regions = null, data = null, began = 0, netBegan = null, before = null, waiting = 0, done = null, given = false;
+  const g = canvas.getContext('2d'), photo = document.createElement('canvas'), last = document.createElement('canvas');
+  let look = null, regions = null, data = null, began = 0, netBegan = null, before = null, waiting = 0, done = null, given = false, quick = false;
   const clock = () => performance.now() / 1000;
 
   function paint() {
@@ -21,16 +21,18 @@ export function newView(canvas, calm) {
     g.setTransform(ratio, 0, 0, ratio, 0, 0); g.clearRect(0, 0, b, h);
     if (!regions) return;
     const { ink, card, dark, font } = look, light = dark ? [45, 200, 186] : [0, 150, 137], orange = dark ? [255, 170, 70] : [196, 88, 0];
-    const now = clock(), t = calm.matches ? 9 : now - began;
+    const now = clock(), t = calm.matches ? 9 : quick ? SEARCH[1] + (now - began) : now - began;
     // Once the line is through and the result is there, the network starts
     if (data && netBegan === null && t >= SEARCH[1]) netBegan = now;
-    const n = netBegan === null ? -1 : calm.matches ? 9 : now - netBegan;
+    const n = netBegan === null ? -1 : calm.matches ? 9 : (now - netBegan) * (quick ? 3 : 1);
     const small = b < 440, ph = Math.min(b * (photo.height / photo.width), h * 0.56), pw = ph * (photo.width / photo.height), px = (b - pw) / 2;
 
     // ---------- Image of the camera
     g.save();
     g.beginPath(); g.roundRect(px, 0, pw, ph, 12); g.clip();
-    g.drawImage(photo, px, 0, pw, ph);
+    const fade = quick ? soft((now - began) / 0.2) : 1; // one image turns into the next, without a jump in brightness
+    if (fade < 1 && last.width) g.drawImage(last, px, 0, pw, ph);
+    g.globalAlpha = fade; g.drawImage(photo, px, 0, pw, ph); g.globalAlpha = 1;
     const search = clamp((t - SEARCH[0]) / (SEARCH[1] - SEARCH[0])), waits = !data && !given && t > SEARCH[1];
     const line = waits ? 0.5 - 0.5 * Math.cos((t - SEARCH[1]) * 3 + Math.PI) : search; // keeps searching until the answer comes
     if (search < 1 || waits) {
@@ -43,7 +45,7 @@ export function newView(canvas, calm) {
       const chosen = data?.chosen === name;
       if (chosen) from = { x: mx, y: u };
       if (!data) continue;
-      const open = calm.matches ? 1 : soft((t - SEARCH[0] - (my / ph) * (SEARCH[1] - SEARCH[0])) / 0.16);
+      const open = calm.matches ? 1 : quick ? fade : soft((t - SEARCH[0] - (my / ph) * (SEARCH[1] - SEARCH[0])) / 0.16);
       if (!open) continue;
       const { word, kind } = data.regions[name], c = kind === 'there' ? THERE : kind === 'gone' ? GONE : UNCLEAR, k = mix(1.5, 1, open), hw = ((r - l) / 2) * k, hh = ((u - o) / 2) * k, w = Math.min(hw, hh) * 0.55;
       g.globalAlpha = open;
@@ -67,7 +69,7 @@ export function newView(canvas, calm) {
     const size = Math.min(small ? 27 : 40, (h - ph) * 0.2), fine = small ? 14 : 18, yn = h - fine * 0.7, yw = yn - fine * 0.55 - size * 0.5, top = ph + (h - ph) * 0.14, bottom = yw - size * 0.95, r = Math.min((bottom - top) / 9, small ? 8 : 12) + 1;
     const y = (i) => mix(top, bottom, i / 3), x = (k) => b / 2 + (k - 2) * Math.min(b / 5.4, 104), xw = (k) => b / 2 + (k ? 1 : -1) * Math.min(b / 4.4, 130);
     const on = (i) => soft((n - FLOW - i * LAYER) / 0.22), old = 1 - soft(n < 0 ? t / 0.4 : 1);
-    const value = (i, k) => (data && n > 0 ? data.layers[i][k] * on(i) : 0) || (before?.[i][k] ?? 0) * old;
+    const value = (i, k) => quick && data ? mix(before?.[i][k] ?? 0, data.layers[i][k], on(i)) : (data && n > 0 ? data.layers[i][k] * on(i) : 0) || (before?.[i][k] ?? 0) * old;
     const dot = (X, Y, R) => { g.fillStyle = css(light, 0.35); g.beginPath(); g.arc(X, Y, R * 2.3, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(X, Y, R, 0, 7); g.fill(); };
     const wire = (x0, y0, x1, y1, power, c, run) => {
       g.strokeStyle = power > 0.03 ? css(c, 0.18 + 0.75 * power) : css(ink, 0.13); g.lineWidth = 1 + 3 * power;
@@ -113,8 +115,10 @@ export function newView(canvas, calm) {
   document.fonts?.ready.then(next);
   return {
     colours(c) { look = c; next(); },
-    // The camera takes a picture
-    take(image, corners) {
+    // The camera takes a picture. benchmark: an image of the benchmark, its result follows at once and everything goes faster
+    take(image, corners, benchmark = false) {
+      quick = benchmark;
+      if (quick) { last.width = photo.width; last.height = photo.height; if (photo.width) last.getContext('2d').drawImage(photo, 0, 0); }
       photo.width = image.width; photo.height = image.height; photo.getContext('2d').drawImage(image, 0, 0);
       before = data?.layers ?? null; regions = corners; data = null; netBegan = null; done = null; given = false; began = clock();
       next();

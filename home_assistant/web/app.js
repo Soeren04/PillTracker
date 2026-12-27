@@ -6,11 +6,12 @@ import { newCamera, PITCH, SPOTS } from './camera.js';
 import { newView } from './view.js';
 import { theme } from './theme.js';
 import { T, number } from './texts.js';
-import './benchmark.js';
+import { soft, way, lidAngle } from './motion.js';
+import { watch } from './benchmark.js';
 
 const $ = (s) => document.querySelector(s), stage = $('#stage'), canvas = stage.querySelector('canvas'), title = $('#net h2'), tip = $('#tip'), list = $('#parts'), facts = $('#facts');
 const calm = matchMedia('(prefers-reduced-motion: reduce)'), view = newView($('#net canvas'), calm);
-const soft = (t) => t * t * (3 - 2 * t), LETTERS = ['A', 'B', 'D'], DEG = Math.PI / 180;
+const LETTERS = ['A', 'B', 'D'], DEG = Math.PI / 180;
 theme(view.colours);
 title.textContent = T.loading;
 $('#note').textContent = T.note;
@@ -54,15 +55,15 @@ async function start() {
 
   // ---------- Taking out and putting back
   function pose(d) {
-    const away = soft(1 - d.t);
+    const { front, up, size } = way(!!d.letter, 1 - d.t);
     d.object.visible = d.t > 0;
-    d.object.position.copy(d.place); d.object.position.x -= away * 0.16; d.object.position.y += away * 0.1;
-    d.object.scale.copy(d.size).multiplyScalar(1 - (0.85 * Math.max(0, away - 0.4)) / 0.6);
-    d.lid?.rotation.set(0, 0, -100 * DEG * soft(d.open));
+    d.object.position.copy(d.place); d.object.position.x -= front; d.object.position.y += up;
+    d.object.scale.copy(d.size).multiplyScalar(size);
+    d.lid?.rotation.set(0, 0, lidAngle(d.open));
   }
   // One step of the movement. First the lid opens, then the tablets leave. The other way round when they come back.
   function move(d, dt) {
-    const step = calm.matches ? 1 : dt / 0.45, to = (x, goal) => (x < goal ? Math.min(goal, x + step) : Math.max(goal, x - step)), goal = d.in ? 1 : 0;
+    const step = calm.matches ? 1 : dt / (paused ? 0.2 : !d.lid || d.open === 1 ? 0.7 : 0.45), to = (x, goal) => (x < goal ? Math.min(goal, x + step) : Math.max(goal, x - step)), goal = d.in ? 1 : 0;
     if (d.lid && !d.in && d.open < 1) d.open = to(d.open, 1);
     else if (d.t !== goal) d.t = to(d.t, goal);
     else if (d.lid && d.in && d.open > 0) d.open = to(d.open, 0);
@@ -71,8 +72,9 @@ async function start() {
     return true;
   }
   const label = (d) => (d.in ? T.take : T.put)(d.name);
-  let chosen = things[3 + ((new Date().getDay() + 6) % 7)], stale = true, touched = false, round = 0;
+  let chosen = things[3 + ((new Date().getDay() + 6) % 7)], stale = true, touched = false, round = 0, paused = null; // paused: what was in the cabinet before the benchmark
   function press(d) {
+    if (paused) return;
     chosen = d; d.in = !d.in; stale = touched = true;
     d.button.textContent = label(d);
     title.textContent = T.looks;
@@ -99,22 +101,51 @@ async function start() {
     const known = { compartment_full: [T.full, 'there'], compartment_empty: [T.empty, 'gone'], spot_empty: [T.missing, 'gone'] }[found];
     return known ?? [T.container(found.slice(-1).toUpperCase()), 'there'];
   }
-  function show(result, d) {
+  function show(result, d, always = false) {
     const found = result.regions[d.region].label, own = d.letter && `container_${d.letter.toLowerCase()}`;
     // If the network sees another container here, its name stands there instead
     const first = d.letter ? (found.startsWith('container_') ? found : own) : 'compartment_full', classes = [first, d.letter ? 'spot_empty' : 'compartment_empty'];
     const words = [d.letter ? (first === own ? T.present : word(first)[0]) : T.full, word(classes[1])[0]], winner = classes.indexOf(found);
+    const say = () => {
+      title.textContent = !touched && !always ? T.start : winner === 0 && first !== own && d.letter ? T.wrong(d.name, first.slice(-1).toUpperCase()) : T.is(d.name, winner < 0 ? T.unclear : words[winner]);
+    };
+    if (always) say(); // the title belongs to the image that is there now
     view.show({
       chosen: d.region, layers: result.layers, regions: Object.fromEntries(things.map((e) => { const [w, kind] = word(result.regions[e.region].label); return [e.region, { word: w, kind, name: e.name }]; })),
       answer: { words, winner, kind: word(found)[1], values: classes.map((c) => result.probabilities[c]), effect: winner < 0 ? [0, 0, 0, 0, 0] : result.effect[found] },
-    }, () => {
-      title.textContent = !touched ? T.start : winner === 0 && first !== own && d.letter ? T.wrong(d.name, first.slice(-1).toUpperCase()) : T.is(d.name, winner < 0 ? T.unclear : words[winner]);
-    });
+    }, say);
   }
+
+  // ---------- While the benchmark runs, the page shows some of its images and what the network said about them
+  function pause() {
+    if (paused) return;
+    paused = { inside: things.map((d) => d.in), chosen };
+    round++; stale = false; hint(null);
+    for (const d of things) d.button.disabled = true;
+    title.setAttribute('aria-live', 'off');
+  }
+  watch.begin = pause;
+  watch.show = (seen, image) => {
+    pause();
+    for (const d of things) d.in = d.letter ? seen.truth.containers[d.letter] : seen.truth.compartments[d.day] === 'full';
+    chosen = things.find((d) => d.region === seen.show);
+    mark(chosen); draw();
+    view.take(image, seen.corners, true);
+    show(seen, chosen, true);
+  };
+  watch.end = () => {
+    if (!paused) return;
+    things.forEach((d, i) => { d.in = paused.inside[i]; d.button.disabled = false; d.button.textContent = label(d); });
+    chosen = paused.chosen; paused = null; stale = true;
+    title.removeAttribute('aria-live');
+    title.textContent = touched ? T.looks : T.start;
+    mark(chosen); draw();
+  };
 
   // ---------- Pointer and keyboard
   const ray = new THREE.Raycaster(), box = new THREE.Box3(), hit = new THREE.Vector3(), mouse = new THREE.Vector2();
   function under(event) {
+    if (paused) return null;
     const r = canvas.getBoundingClientRect();
     ray.setFromCamera(mouse.set(((event.clientX - r.left) / r.width) * 2 - 1, 1 - ((event.clientY - r.top) / r.height) * 2), eye);
     let near = null, far = Infinity;
@@ -152,7 +183,7 @@ async function start() {
     waiting = 0;
     const dt = Math.min(0.05, (now - last) / 1000 || 0.016), moving = things.map((d) => move(d, dt)).some(Boolean);
     last = now;
-    if (stale && !moving) judge();
+    if (stale && !moving && !paused) judge();
     renderer.render(scene, eye);
     if (moving) draw();
   }

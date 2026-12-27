@@ -9,6 +9,8 @@ The page with the 3D cabinet is served by web.py.
 
 Nothing is retained at the broker. After a restart of Home Assistant the app introduces itself again.
 """
+import base64
+import io
 import json
 import logging
 import os
@@ -31,7 +33,7 @@ from pilltracker import COMPARTMENTS, CONTAINERS, DAYS, PillTracker, check_regio
 
 log = logging.getLogger("pilltracker")
 HERE = pathlib.Path(__file__).resolve().parent
-VERSION, T = "1.0.3", "pilltracker"
+VERSION, T = "1.0.4", "pilltracker"
 DAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 MAX_AGE = 60  # seconds. Nobody waits for the answer any longer, so no image is taken either
 
@@ -112,6 +114,7 @@ class Service:
         self.requests, self.idle, self.stop, self.benchmark_lock = queue.Queue(maxsize=20), threading.Event(), threading.Event(), threading.Lock()
         self.idle.set()
         self.benchmark_state, self.reported = {"state": "ready", "progress": 0}, 0
+        self.benchmark_shown = None  # an image of the benchmark for the page, only while it runs
         self.last_image, self.opened = {"deleted": None}, (None, None)  # opened: which opening, and what was seen then, as text only
 
     def send(self, topic, content):
@@ -231,6 +234,10 @@ class Service:
             self.reported = time.monotonic()
             self.send("benchmark", state)
 
+    def show_benchmark(self, number, data, regions, truth):
+        result = self.explainer.explain(io.BytesIO(data), regions, truth["show"])
+        self.benchmark_shown = {"number": number, "image": base64.b64encode(data).decode(), "corners": regions, "truth": {k: truth[k] for k in ("containers", "compartments")}, **result}
+
     def run_benchmark(self):
         def proceed():
             while not self.stop.is_set() and not self.idle.wait(0.5):
@@ -240,12 +247,13 @@ class Service:
         try:
             if sys.platform == "linux":
                 os.setpriority(os.PRIO_PROCESS, threading.get_native_id(), 15)  # on Linux this affects only this thread
-            benchmark.run(self.benchmark_tracker, self.report_benchmark, proceed)
+            benchmark.run(self.benchmark_tracker, self.report_benchmark, proceed, show=self.show_benchmark)
             log.info("Benchmark: %s", self.benchmark_state)
         except Exception:
             log.exception("Benchmark failed")
             self.report_benchmark({"state": "failed", "progress": 0})
         finally:
+            self.benchmark_shown = None
             self.benchmark_lock.release()
 
     def run(self):

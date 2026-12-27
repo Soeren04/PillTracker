@@ -41,11 +41,17 @@ class Explainer(PillTracker):
 
     def look(self, request):
         """Judge the picture of the 3D cabinet: {"image": JPEG in base64, "regions": {...}, "show": region}."""
-        start, index = time.perf_counter(), REGIONS.index(request["show"])
+        start = time.perf_counter()
+        REGIONS.index(request["show"])  # refuses anything else before the image is read
         regions = check_regions(request["regions"])  # comes from outside, so no file may be opened for it
         image = Image.open(io.BytesIO(base64.b64decode(request["image"], validate=True)), formats=["JPEG"])
         if image.width > MAX_SIZE[0] or image.height > MAX_SIZE[1]:
             raise ValueError("image is too large")
+        return {**self.explain(image, regions, request["show"]), "ms": round((time.perf_counter() - start) * 1000, 1)}
+
+    def explain(self, image, regions, show):
+        """What the network says about all regions, and what lights up for one of them."""
+        index = REGIONS.index(show)
         with self.lock:
             crops, usable = self.crops(image, regions)
             probabilities, *layers = self.session.run(["probabilities", *self.outputs], {"crops": crops})
@@ -56,7 +62,6 @@ class Explainer(PillTracker):
             shown.append(np.clip((mean - low) / (high - low), 0, 1).round(3).tolist())
         last, weights = layers[-1][index][self.neurons["layers"][-1]["channels"]], self.neurons["weights"]
         effect = np.clip((last.mean(axis=(1, 2)) * weights["mean"] + last.max(axis=(1, 2)) * weights["max"]) / weights["scale"], -1, 1)
-        return {"regions": self.interpret(probabilities, usable)["regions"], "show": request["show"], "layers": shown,
-                "probabilities": dict(zip(classes, probabilities[index].round(4).tolist())), "effect": dict(zip(classes, effect.round(3).tolist())),
-                "ms": round((time.perf_counter() - start) * 1000, 1)}
+        return {"regions": self.interpret(probabilities, usable)["regions"], "show": show, "layers": shown,
+                "probabilities": dict(zip(classes, probabilities[index].round(4).tolist())), "effect": dict(zip(classes, effect.round(3).tolist()))}
 

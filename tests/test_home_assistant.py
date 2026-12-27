@@ -214,11 +214,57 @@ class App(unittest.TestCase):
 
     def test_benchmark(self):
         states = []
-        counts = benchmark.run(self.service.benchmark_tracker, states.append, pause=0)
+        counts = benchmark.run(self.service.benchmark_tracker, states.append, pace=0)
         self.assertEqual(counts["false_empty"] + counts["false_full"] + counts["container_wrong"], 0)
         self.assertGreater(counts["correct"], 1050)
         self.assertEqual((states[0]["progress"], states[-1]["progress"], states[-1]["state"]), (0, 100, "finished"))
+        self.assertEqual((states[-1]["images"], states[-1]["regions"], counts["correct"] + counts["unclear"]), (120, 1200, 1200))
 
+    def test_showing_images_does_not_change_the_benchmark(self):
+        class Slow:  # stands for the time the network needs
+            def detect(_, image, regions):
+                time.sleep(0.005)
+                return self.service.benchmark_tracker.detect(image, regions)
+
+        shown, states = [], []
+
+        def show(number, data, regions, truth):
+            region = truth["show"]
+            result = self.service.explainer.explain(io.BytesIO(data), regions, region)
+            shown.append((number, region))
+            self.assertEqual(result["regions"], self.service.tracker.detect(io.BytesIO(data), regions)["regions"])
+            time.sleep(0.3)  # however long showing takes
+
+        plain = benchmark.run(self.service.benchmark_tracker, lambda state: None, pace=0)
+        self.assertEqual(benchmark.run(Slow(), states.append, pace=0, show=show), plain)
+        self.assertEqual([n for n, _ in shown], list(range(1, 120, 12)))
+        self.assertEqual(sorted(region for _, region in shown), sorted([*service.COMPARTMENTS, "spot1", "spot2", "spot3"]))
+        self.assertEqual(sorted(x["file"] for x in benchmark.LABELS), sorted(p.name for p in (APP / "benchmark").glob("*.jpg")))
+        self.assertLess(states[-1]["ms_per_image"], 150)  # the 300 ms do not count
+
+    def test_request_during_the_benchmark_is_answered_as_usual(self):
+        app = service.Service(Client(), self.options)
+        worker = threading.Thread(target=app.work, daemon=True)
+        worker.start()
+        app.start_benchmark()
+        until = time.monotonic() + 60
+        while app.benchmark_state["images"] < 20 and time.monotonic() < until:
+            time.sleep(0.02)
+        for text in ("phase=before;state=full;day=3;opening=7", "phase=after;state=empty;day=3;opening=7"):
+            app.message(None, None, Message(text))
+        while not any(t == "pilltracker/after" for t, _ in app.client.sent) and time.monotonic() < until:
+            time.sleep(0.02)
+        self.assertEqual(app.benchmark_state["state"], "running")
+        answer = app.client.last("pilltracker/after")
+        self.assertEqual((answer["status"], answer["day"], answer["taken_out"]), ("empty", "wed", ["wed"]))
+        self.assertLess(answer["ms"], 5000)
+        while app.benchmark_state["state"] == "running" and time.monotonic() < until:
+            time.sleep(0.05)
+        app.stop.set()
+        worker.join(5)
+        end = app.client.last("pilltracker/benchmark")
+        self.assertEqual((end["state"], end["regions"], end["false_empty"] + end["false_full"] + end["container_wrong"]), ("finished", 1200, 0))
+        self.assertFalse([p for t, p in app.client.sent if t == "pilltracker/benchmark" and '"image"' in p])  # the images stay on the page
 
 class Page(unittest.TestCase):
     """The page of the app, asked over HTTP."""
@@ -273,6 +319,21 @@ class Page(unittest.TestCase):
     def test_only_home_assistant_may_ask(self):
         web.GATE = "172.30.32.2"
         self.assertEqual([self.ask("")[0], self.ask("look", b"")[0], self.ask("benchmark", b"")[0]], [403] * 3)
+
+    def test_benchmark_image_can_be_looked_at_only_while_it_runs(self):
+        self.assertEqual(self.ask("benchmark/shown")[0], 404)
+        self.assertEqual(self.ask("benchmark", b"")[0], 200)
+        until, seen = time.monotonic() + 60, 0
+        while not seen and time.monotonic() < until:
+            seen = json.loads(self.ask("benchmark")[1])["shown"]
+        shown = json.loads(self.ask("benchmark/shown")[1])
+        truth = benchmark.LABELS[shown["number"] - 1]
+        self.assertEqual(base64.b64decode(shown["image"]), (APP / "benchmark" / truth["file"]).read_bytes())
+        self.assertEqual((shown["truth"]["compartments"], len(shown["corners"]), shown["show"] in shown["corners"]), (truth["compartments"], 10, True))
+        while json.loads(self.ask("benchmark")[1])["state"] == "running" and time.monotonic() < until:
+            time.sleep(0.1)
+        time.sleep(0.2)
+        self.assertEqual(self.ask("benchmark/shown")[0], 404)
 
     def test_look_gives_the_same_answer_as_the_library(self):
         status, body = self.ask("look", self.look())

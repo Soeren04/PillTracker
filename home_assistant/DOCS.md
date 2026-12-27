@@ -152,7 +152,9 @@ Your camera itself, and Home Assistant, may store pictures on their own. The app
 
 ## Benchmark
 
-The button **Start benchmark**, or **Start** on the page of the app, runs the network over 120 rendered images with known answers and reports correct, unclear and wrong answers and the time per image. None of these images was used for training. They come from the same 3D cabinet as the demo and say nothing about your own cabinet. The benchmark uses at most about half of one core and pauses whenever a request comes in.
+The button **Start benchmark**, or **Start** on the page of the app, runs the network over 120 rendered images with known answers and reports correct, unclear and wrong answers and the time per image. Every image has ten places, three for containers and seven compartments, so there are 1,200 answers. None of these images was used for training. They come from the same 3D cabinet as the demo and say nothing about your own cabinet. The benchmark uses at most about half of one core and pauses whenever a request comes in.
+
+Meanwhile the page shows ten of the images with what the network recognised, and the 3D cabinet takes on the same state. These ten were picked for normal light, so the view does not flash. All 120 count, dark ones included. The time per image covers only the judging, not the showing. If your system asks for reduced motion, you see only the bar and the result.
 
 ## Problems
 

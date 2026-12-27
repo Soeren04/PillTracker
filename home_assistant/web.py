@@ -2,7 +2,8 @@
 
 GET  a file from the folder web
 GET  network      size of the network
-GET  benchmark    state of the benchmark
+GET  benchmark    state of the benchmark, shown: number of the image that can be looked at
+GET  benchmark/shown   that image and what the network said about it
 POST benchmark    start it
 POST look         judge a picture of the 3D cabinet, see explain.py
 """
@@ -35,6 +36,9 @@ def server(service, version, port=PORT):
         def json(self, content, status=200):
             self.answer(status, json.dumps(content).encode(), "application/json")
 
+        def benchmark(self):
+            self.json({**service.benchmark_state, "shown": (service.benchmark_shown or {}).get("number", 0)})
+
         def allowed(self):
             if self.client_address[0] == GATE:
                 return True
@@ -46,7 +50,10 @@ def server(service, version, port=PORT):
             if not self.allowed():
                 return
             if name == "benchmark":
-                self.json(service.benchmark_state)
+                self.benchmark()
+            elif name == "benchmark/shown":
+                shown = service.benchmark_shown
+                self.json(shown) if shown else self.answer(404)
             elif name == "network":
                 self.json(service.explainer.facts)
             elif name not in FILES:
@@ -66,7 +73,7 @@ def server(service, version, port=PORT):
             body = self.rfile.read(int(length))
             if name == "benchmark":
                 service.start_benchmark()
-                self.json(service.benchmark_state)
+                self.benchmark()
             elif name == "look":
                 try:
                     self.json(service.explainer.look(json.loads(body)))

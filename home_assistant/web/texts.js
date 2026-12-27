@@ -10,8 +10,8 @@ const EN = {
   facts: { parameters: 'parameters', layers: 'layers', bytes: 'size' },
   note: 'Simplified view. The real network is much larger.',
   over: 'over', under: 'under', picture: 'Camera image.',
-  benchmark: 'Benchmark', run: 'Start', running: 'Running', ready: '120 images with known answers', of: (a, b) => `Image ${a} of ${b}`, benchmarkFailed: 'The benchmark stopped with an error.',
-  result: (right, all, unclear, wrong) => `${right} of ${all} right, ${unclear} unclear, ${wrong} wrong`,
+  benchmark: 'Benchmark', run: 'Start', running: 'Running', ready: '120 images with 10 places each', of: (a, b) => `Image ${a} of ${b}`, benchmarkFailed: 'The benchmark stopped with an error.',
+  result: (right, all, unclear, wrong) => `${right} of ${all} places right, ${unclear} unclear, ${wrong} wrong`,
 };
 const DE = {
   days: ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'],
@@ -23,8 +23,8 @@ const DE = {
   facts: { parameters: 'Parameter', layers: 'Layer', bytes: 'Größe' },
   note: 'Vereinfachte Darstellung. Das echte Netz ist viel größer.',
   over: 'über', under: 'unter', picture: 'Bild der Schrankkamera.',
-  benchmark: 'Prüflauf', run: 'Starten', running: 'Läuft', ready: '120 Bilder mit bekannter Lösung', of: (a, b) => `Bild ${a} von ${b}`, benchmarkFailed: 'Der Prüflauf ist abgebrochen.',
-  result: (right, all, unclear, wrong) => `${right} von ${all} richtig, ${unclear} unklar, ${wrong} falsch`,
+  benchmark: 'Prüflauf', run: 'Starten', running: 'Läuft', ready: '120 Bilder mit je 10 Stellen', of: (a, b) => `Bild ${a} von ${b}`, benchmarkFailed: 'Der Prüflauf ist abgebrochen.',
+  result: (right, all, unclear, wrong) => `${right} von ${all} Stellen richtig, ${unclear} unklar, ${wrong} falsch`,
 };
 export const T = language === 'de' ? DE : EN;
 export const number = (x, digits = 0) => x.toLocaleString(language, { minimumFractionDigits: digits, maximumFractionDigits: digits });
