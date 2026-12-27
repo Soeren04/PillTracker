@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PillTracker</title>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{ "imports": { "three": "./three/three.module.min.js" } }</script>
+</head>
+<body>
+<main>
+  <section id="try">
+    <div id="stage">
+      <canvas></canvas>
+      <ul id="parts"></ul>
+      <span id="tip" aria-hidden="true" hidden></span>
+    </div>
+    <div id="net">
+      <h2 role="status"></h2>
+      <canvas role="img"></canvas>
+    </div>
+  </section>
+  <section id="benchmark">
+    <h3></h3>
+    <p role="status"></p>
+    <button type="button" disabled></button>
+    <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+  </section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

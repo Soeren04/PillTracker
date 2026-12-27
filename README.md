@@ -5,7 +5,7 @@
 [![Tests](https://github.com/Soeren04/PillTracker/actions/workflows/tests.yml/badge.svg)](https://github.com/Soeren04/PillTracker/actions/workflows/tests.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-PillTracker looks at a camera image of a medicine cabinet and tells which of three containers is missing and which compartments of a weekly pill organizer are empty. It is a small neural network that runs offline in Python or in the browser, and when it is not sure, it says “unclear”.
+PillTracker looks at a camera image of a medicine cabinet and tells which of three containers is missing and which compartments of a weekly pill organizer are empty. It is a small neural network that runs offline in Python, in the browser or as an app in Home Assistant, and when it is not sure, it says “unclear”.
 
 It detects whether tablets were **taken out**. It is not an app for logging your medication, and it cannot see whether somebody swallowed a tablet.
 
@@ -57,7 +57,7 @@ result = PillTracker().detect("photo.jpg", "regions.json")
 print(result["containers"], day_status(result, "wed"))
 ```
 
-`detect` accepts a path or a Pillow image. Create `PillTracker()` once and reuse it for every image.
+`detect` accepts a path or a Pillow image. Create `PillTracker()` once and reuse it for every image. ONNX Runtime sends usage data to Microsoft by default. `pilltracker.py` switches this off, unless you set `ORT_DISABLE_TELEMETRY` yourself.
 
 ```json
 {
@@ -100,25 +100,39 @@ const result = await tracker.detect(imageElement, regions);
 | Input | `crops` | n × 64 × 64 × 3 | float32, RGB, 0 to 255, no normalization |
 | Output | `probabilities` | n × 7 | one probability per class, in the order of `classes` in [model.json](model/model.json) |
 
-The network judges single crops, not whole images. Cutting them out, comparing only the classes that are allowed at a position and applying the threshold is your part. `pilltracker.py` shows all of it in about 100 lines.
+The network judges single crops, not whole images. Cutting them out, comparing only the classes that are allowed at a position and applying the threshold is your part. `pilltracker.py` shows all of it in about 100 lines. Official builds of ONNX Runtime for Linux, macOS and Windows send usage data to Microsoft unless you set the environment variable `ORT_DISABLE_TELEMETRY=1`.
 
-### Smart home
+### Home Assistant
 
-The output is plain JSON, so any system that accepts JSON can use it. For Home Assistant, one way is to publish it over MQTT from the computer that runs the model. This is a sketch and has not been tested as part of this project:
+The folder [home_assistant](home_assistant) is an app (formerly add-on) for Home Assistant. It waits for a request over MQTT, fetches one picture from your camera, judges it on your own machine, deletes it and reports the result as sensors.
 
-```bash
-python pilltracker.py photo.jpg regions.json --day wed | mosquitto_pub -h YOUR_BROKER -t pilltracker/result -s
-```
+![Page of the app: 3D cabinet with an empty compartment, the camera image and the network](docs/images/home-assistant.png)
 
-```yaml
-mqtt:
-  sensor:
-    - name: "Pill organizer today"
-      state_topic: "pilltracker/result"
-      value_template: "{{ value_json.status }}"
-```
+You need Home Assistant OS on aarch64 or amd64 and an MQTT broker such as the app “Mosquitto broker”.
 
-Treat `unclear` as its own case and never as “taken”.
+1. Open **Settings > Apps > App Store**, then the menu at the top right and **Repositories**. Add `https://github.com/Soeren04/PillTracker`.
+2. Install and start **PillTracker**. The device appears under MQTT, the broker needs no setup.
+3. Select **Open web UI**, take something out of the 3D cabinet and watch what the network recognises. Or let the app judge a rendered image, without a camera:
+
+   ```yaml
+   action: mqtt.publish
+   data:
+     topic: pilltracker/check
+     payload: "state=empty;day=wed"
+   ```
+
+4. For your own cabinet, paste your `regions.json` into the setting **Regions** and send the picture of your camera instead:
+
+   ```yaml
+   action: mqtt.publish
+   data:
+     topic: pilltracker/check
+     payload: "image={{ state_attr('camera.cabinet', 'entity_picture') }}"
+   ```
+
+`sensor.pilltracker_today` then shows `full`, `empty`, `wrong_day` or `unclear`. Treat `unclear` as its own case and never as “taken”. It also comes when the camera is offline.
+
+The [documentation](home_assistant/DOCS.md) has a complete automation with a door sensor and a reminder, all settings, what happens to the images, and how to remove the app. The app was tested in its container with a Mosquitto broker and a simulated camera address, not with a real camera.
 
 ## Set it up for your cabinet
 

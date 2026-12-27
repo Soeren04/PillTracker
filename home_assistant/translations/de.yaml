@@ -1,0 +1,7 @@
+configuration:
+  regions:
+    name: Stellen im Bild
+    description: Inhalt der Datei regions.json für deinen Schrank. Bleibt das Feld leer, geht nur der gerenderte Beispielschrank.
+  home_assistant_url:
+    name: Adresse von Home Assistant
+    description: Dort holt die App das Kamerabild. Die Vorgabe passt, außer du hast den Port geändert oder nutzt HTTPS.

@@ -1,0 +1,7 @@
+configuration:
+  regions:
+    name: Regions
+    description: Content of the regions.json of your cabinet. Leave it empty to use the rendered demo cabinet only.
+  home_assistant_url:
+    name: Address of Home Assistant
+    description: Where the app fetches the camera image. The default fits unless you changed the port or use HTTPS.

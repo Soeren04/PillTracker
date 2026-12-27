@@ -11,7 +11,10 @@ On the command line:
 """
 import argparse
 import json
+import os
 from pathlib import Path
+
+os.environ.setdefault("ORT_DISABLE_TELEMETRY", "1")  # ONNX Runtime sends usage data to Microsoft otherwise, must come before the import
 
 import numpy as np
 import onnxruntime
@@ -65,11 +68,15 @@ class PillTracker:
         self.info = json.loads((folder / "model.json").read_text(encoding="utf-8"))
         self.session = onnxruntime.InferenceSession(str(folder / "model.onnx"), providers=["CPUExecutionProvider"])
 
-    def probabilities(self, image, regions):
-        """Return the raw 10 x 7 probabilities and, per region, whether the crop is usable at all."""
+    def crops(self, image, regions):
+        """Return the ten straightened crops and, for each, whether it is usable at all."""
         image, regions = open_image(image), load_regions(regions)
         crops = np.stack([crop(image, regions[name], self.info["input"]["size"]) for name in REGIONS])
-        usable = [6 <= c.mean() <= 252 and c.std() >= 2 for c in crops]  # not black, white or flat
+        return crops, [6 <= c.mean() <= 252 and c.std() >= 2 for c in crops]  # not black, white or flat
+
+    def probabilities(self, image, regions):
+        """Return the raw 10 x 7 probabilities and, per region, whether the crop is usable at all."""
+        crops, usable = self.crops(image, regions)
         return self.session.run(None, {"crops": crops})[0], usable
 
     def detect(self, image, regions):

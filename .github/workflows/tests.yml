@@ -26,6 +26,16 @@ jobs:
       - name: Example from the README
         run: python pilltracker.py examples/cabinet/low_light.jpg examples/cabinet/regions.json --day thu --overlay overlay.png
 
+  home-assistant:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t pilltracker home_assistant
+      - name: Judge a demo image inside the container
+        run: >-
+          docker run --rm --network none pilltracker python -c
+          "import service; s = service.Service(None); a, _ = s.judge({'state': 'empty', 'day': 'wed'}); print(a); assert a['status'] == 'empty'"
+
   finetune:
     runs-on: ubuntu-latest
     steps:

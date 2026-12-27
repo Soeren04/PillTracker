@@ -6,7 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), ver
 
 ### Added
 
+- App for Home Assistant: judges the picture of a camera on request over MQTT, reports sensors, deletes every image after use, with a 3D cabinet to try the network, demo images and benchmark
 - Tests for the example images and the rules, run on Linux and Windows
+
+### Changed
+
+- `pilltracker.py` switches off the usage data that ONNX Runtime sends to Microsoft by default
 
 ### Fixed
 
