@@ -259,13 +259,14 @@ class Page(unittest.TestCase):
     def test_numbers_shown_match_the_model(self):
         status, body = self.ask("network")
         facts, info = json.loads(body), json.loads((ROOT / "model" / "model.json").read_text(encoding="utf-8"))
-        readme, card = ((ROOT / name).read_text(encoding="utf-8") for name in ("README.md", "MODEL_CARD.md"))
-        self.assertEqual((status, facts["bytes"], facts["pixels"]), (200, (ROOT / "model" / "model.onnx").stat().st_size, self.service.tracker.session.get_inputs()[0].shape[1]))
-        self.assertEqual((facts["parameters"], facts["images"]), (info["training"]["parameters"], info["training"]["images"] + info["training"]["organizer_images"]))
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertEqual((status, list(facts)), (200, ["parameters", "layers", "bytes"]))
+        self.assertEqual((facts["parameters"], facts["bytes"]), (info["training"]["parameters"], (ROOT / "model" / "model.onnx").stat().st_size))
         self.assertIn(f"| Parameters | {facts['parameters']:,} |", readme)
         self.assertIn(f"| File size | {facts['bytes'] / 1000:.0f} KB |", readme)
-        self.assertEqual(facts["layers"], readme.count("| Convolution 3 × 3, ReLU |"))
-        self.assertIn("seven convolutions, trained from random weights", card)
+        table = readme.split("<!-- auto:layers -->")[1].split("<!-- /auto -->")[0]
+        weights = [row.split("|")[3].strip() for row in table.splitlines() if row.count("|") == 4]
+        self.assertEqual(facts["layers"], sum(cell[:1].isdigit() for cell in weights))
         texts = (APP / "web" / "texts.js").read_text(encoding="utf-8")
         self.assertEqual([texts.count(f" {name}: '") for name in facts], [2] * len(facts))  # English and German, nothing missing
 

@@ -33,11 +33,11 @@ class Explainer(PillTracker):
         self.outputs = [layer["output"] for layer in self.neurons["layers"]]
         # ModelProto.graph is field 7, GraphProto.output 12, ValueInfoProto.name 1. Appending a message merges it
         extra = b"".join(field(12, field(1, name.encode())) for name in self.outputs)
-        model, training = (HERE / "model" / "model.onnx").read_bytes(), self.info["training"]
+        model = (HERE / "model" / "model.onnx").read_bytes()
         self.session = onnxruntime.InferenceSession(model + field(7, extra), options, providers=["CPUExecutionProvider"])
         # The numbers next to the cabinet, read from the model and not typed in. NodeProto.op_type is field 4
-        self.facts = {"parameters": training["parameters"], "layers": model.count(field(4, b"Conv")), "bytes": len(model),
-                      "images": training["images"] + training["organizer_images"], "pixels": self.info["input"]["size"]}
+        layers = model.count(field(4, b"Conv")) + model.count(field(4, b"Gemm"))  # layers with weights: convolutions and the output layer
+        self.facts = {"parameters": self.info["training"]["parameters"], "layers": layers, "bytes": len(model)}
 
     def look(self, request):
         """Judge the picture of the 3D cabinet: {"image": JPEG in base64, "regions": {...}, "show": region}."""

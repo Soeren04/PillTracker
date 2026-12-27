@@ -1,7 +1,7 @@
 """The page behind "Open web UI". Home Assistant passes it on after login (ingress), the app opens no port of its own.
 
 GET  a file from the folder web
-GET  network      size and training of the network
+GET  network      size of the network
 GET  benchmark    state of the benchmark
 POST benchmark    start it
 POST look         judge a picture of the 3D cabinet, see explain.py

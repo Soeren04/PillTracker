@@ -143,7 +143,7 @@ The [documentation](home_assistant/DOCS.md) has a complete automation with a doo
 
 ## Fine-tune it on your own images
 
-You only need photos and a table. The script starts from the published weights, runs on a normal CPU and writes a new `model.onnx`.
+You need photos and a table. The script starts from the published weights, runs on a normal CPU and writes a new `model.onnx`.
 
 ```bash
 pip install -r requirements-finetune.txt
@@ -334,7 +334,7 @@ More about intended use and risks is in the [model card](MODEL_CARD.md).
 
 ## License and citation
 
-[MIT](LICENSE). Use it, change it, sell it, as long as the license text stays with it. Model, code and images are covered. The images contain CC0 textures from Poly Haven. The browser example loads ONNX Runtime Web (MIT) from a CDN.
+[MIT](LICENSE). You may use, change and sell it as long as the license text stays with it. Model, code and images are covered. The images contain CC0 textures from Poly Haven. The browser example loads ONNX Runtime Web (MIT) from a CDN. The Home Assistant app contains [three.js](home_assistant/web/three/LICENSE) (MIT).
 
 ```bibtex
 @software{pilltracker,
@@ -346,4 +346,4 @@ More about intended use and risks is in the [model card](MODEL_CARD.md).
 }
 ```
 
-Changes are listed in the [changelog](CHANGELOG.md). Want to help? See [CONTRIBUTING.md](CONTRIBUTING.md).
+Changes are listed in the [changelog](CHANGELOG.md). How to contribute is described in [CONTRIBUTING.md](CONTRIBUTING.md).

@@ -195,11 +195,10 @@ async function start() {
   canvas.addEventListener('webglcontextrestored', draw);
 
   // The numbers of the network come from the app, which reads them from the model
-  const known = await fetch('network').then((a) => a.json()), form = { bytes: (x) => `${number(Math.round(x / 1000))}\u00a0KB`, pixels: (x) => `${x}\u00a0×\u00a0${x}` };
-  facts.querySelector('h3').textContent = T.network;
+  const known = await fetch('network').then((a) => a.json());
   for (const [name, words] of Object.entries(T.facts)) {
     const row = document.createElement('div');
-    row.append(Object.assign(document.createElement('dt'), { textContent: words }), Object.assign(document.createElement('dd'), { textContent: form[name] ? form[name](known[name]) : number(known[name]) }));
+    row.append(Object.assign(document.createElement('dt'), { textContent: words }), Object.assign(document.createElement('dd'), { textContent: name === 'bytes' ? `${number(Math.round(known.bytes / 1000))}\u00a0KB` : number(known[name]) }));
     facts.querySelector('dl').append(row);
   }
   facts.hidden = false;
