@@ -56,11 +56,11 @@ def server(service, version, port=PORT):
         def do_POST(self):
             if not self.allowed():
                 return
-            size, name = int(self.headers.get("Content-Length") or 0), self.path.split("?")[0].strip("/")
-            if size > MAX_BYTES:
+            length, name = self.headers.get("Content-Length") or "0", self.path.split("?")[0].strip("/")
+            if not (length.isascii() and length.isdigit() and len(length) < 10 and int(length) <= MAX_BYTES):
                 self.close_connection = True
                 return self.answer(413)
-            body = self.rfile.read(size)
+            body = self.rfile.read(int(length))
             if name == "benchmark":
                 service.start_benchmark()
                 self.json(service.benchmark_state)

@@ -1,5 +1,5 @@
 name: PillTracker
-version: "1.0.0"
+version: "1.0.1"
 slug: pilltracker
 description: Tells from a camera image of your medicine cabinet which compartment is empty and which container is missing. Runs offline.
 url: https://github.com/Soeren04/PillTracker

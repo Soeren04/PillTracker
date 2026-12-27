@@ -11,6 +11,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), ver
 
 ### Changed
 
+- New function `check_regions` checks regions from outside without opening a file. Corners must be numbers between -10 and 10
 - `pilltracker.py` switches off the usage data that ONNX Runtime sends to Microsoft by default
 
 ### Fixed

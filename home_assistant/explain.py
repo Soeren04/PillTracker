@@ -9,7 +9,7 @@ import time
 import numpy as np
 from PIL import Image
 
-from pilltracker import REGIONS, PillTracker, onnxruntime
+from pilltracker import REGIONS, PillTracker, check_regions, onnxruntime
 
 HERE = pathlib.Path(__file__).resolve().parent
 MAX_SIZE = (640, 426)
@@ -38,11 +38,12 @@ class Explainer(PillTracker):
     def look(self, request):
         """Judge the picture of the 3D cabinet: {"image": JPEG in base64, "regions": {...}, "show": region}."""
         start, index = time.perf_counter(), REGIONS.index(request["show"])
+        regions = check_regions(request["regions"])  # comes from outside, so no file may be opened for it
         image = Image.open(io.BytesIO(base64.b64decode(request["image"], validate=True)), formats=["JPEG"])
         if image.width > MAX_SIZE[0] or image.height > MAX_SIZE[1]:
             raise ValueError("image is too large")
         with self.lock:
-            crops, usable = self.crops(image, request["regions"])
+            crops, usable = self.crops(image, regions)
             probabilities, *layers = self.session.run(["probabilities", *self.outputs], {"crops": crops})
         classes, shown = self.info["classes"], []
         for layer, values in zip(self.neurons["layers"], layers):

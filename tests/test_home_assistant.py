@@ -3,7 +3,10 @@
     python -m unittest discover tests
 """
 import base64
+import contextlib
+import http.client
 import http.server
+import io
 import json
 import os
 import subprocess
@@ -12,9 +15,12 @@ import tempfile
 import threading
 import time
 import unittest
+import unittest.mock
 import urllib.error
 import urllib.request
 from pathlib import Path
+
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 APP = ROOT / "home_assistant"
@@ -67,6 +73,39 @@ class Camera(http.server.BaseHTTPRequestHandler):
         pass
 
 
+OPENED = None
+
+
+def watch(event, args):
+    if event == "open" and OPENED is not None:
+        OPENED.append(args[0])
+
+
+sys.addaudithook(watch)
+
+
+@contextlib.contextmanager
+def opened():
+    """Collects every file that any part of this process opens."""
+    global OPENED
+    OPENED = files = []
+    try:
+        yield files
+    finally:
+        OPENED = None
+
+
+def bad_regions(good, path):
+    corners = good["spot1"]
+
+    def spot1(value):
+        return {**good, "spot1": value}
+
+    return [path, "/etc/hosts", "regions.json", "", None, [], [good], 3, True, {}, {k: v for k, v in good.items() if k != "compartment7"}, {**good, "other": corners},
+            spot1(path), spot1(None), spot1(corners[:3]), spot1(corners * 2), spot1([[0, 0, 0]] * 4), spot1(["ab"] * 4), spot1([["0", "0"]] * 4), spot1([[True, True]] * 4),
+            spot1([[float("nan"), 0]] * 4), spot1([[float("inf"), 0]] * 4), spot1([[10**400, 0]] * 4), {"organizer": path}, {**good, "organizer": [[float("nan"), 0]] * 4}]
+
+
 class App(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -113,6 +152,34 @@ class App(unittest.TestCase):
         for text in ("state=lost", "state=full;day=0", "state=full;shot=9", "job=1"):
             with self.subTest(text=text), self.assertLogs("pilltracker", "ERROR"):
                 self.assertEqual(self.ask(text)["status"], "unclear")
+
+    def test_setting_regions_never_opens_a_file(self):
+        good = json.loads(self.options["regions"])
+        for value in bad_regions(good, str(ROOT / "examples" / "cabinet" / "regions.json")):
+            with self.subTest(str(value)[:60]), opened() as files:
+                with self.assertRaises(ValueError):
+                    service.check_regions(json.loads(json.dumps(value)))
+            self.assertEqual(files, [])
+            if value:
+                with self.assertRaises(ValueError):
+                    service.Service(Client(), {"regions": json.dumps(value)})
+
+    def test_requests_over_mqtt_never_open_a_file(self):
+        path = str(IMAGE)
+        self.ask("state=full")
+        for text in (f"image={path}", f"image=file://{path}", "image=/api/camera_proxy/../../etc/hosts?token=ab", f"state={path}", "state=../demo/full", "state=full;shot=1/../1", f"state=full;day={path}", f"regions={path};state=lost"):
+            with self.subTest(text), self.assertLogs("pilltracker", "ERROR"), opened() as files:
+                answer = self.ask(text)
+            self.assertEqual((answer["status"], files), ("unclear", []))
+            self.assertNotIn(path, json.dumps(answer))
+
+    def test_huge_or_unusual_picture_is_unclear(self):
+        huge = io.BytesIO()
+        Image.new("1", (12000, 12000)).save(huge, "PNG")
+        eps = b"%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 10 10\n"
+        for data in (huge.getvalue(), eps):
+            with unittest.mock.patch.object(sources, "camera", return_value=data), self.assertLogs("pilltracker", "ERROR"):
+                self.assertEqual(self.ask(f"image={PICTURE}")["status"], "unclear")
 
     def test_camera_needs_regions(self):
         with self.assertLogs("pilltracker", "ERROR"):
@@ -191,7 +258,7 @@ class Page(unittest.TestCase):
 
     def test_only_home_assistant_may_ask(self):
         web.GATE = "172.30.32.2"
-        self.assertEqual([self.ask("")[0], self.ask("look", self.look())[0], self.ask("benchmark", b"")[0]], [403] * 3)
+        self.assertEqual([self.ask("")[0], self.ask("look", b"")[0], self.ask("benchmark", b"")[0]], [403] * 3)
 
     def test_look_gives_the_same_answer_as_the_library(self):
         status, body = self.ask("look", self.look())
@@ -201,10 +268,30 @@ class Page(unittest.TestCase):
         self.assertTrue(all(0 <= v <= 1 for layer in answer["layers"] for v in layer))
         self.assertGreater(sum(answer["effect"]["compartment_empty"]), 0)
 
-    def test_nonsense_is_refused(self):
-        with self.assertLogs("pilltracker", "WARNING"):
-            for body in (b"", b"[]", self.look(show="spot9"), self.look(image="x"), self.look(image=""), self.look(regions={})):
-                self.assertEqual(self.ask("look", body)[0], 400)
+    def test_nonsense_is_refused_without_opening_a_file(self):
+        good = json.loads(self.look())["regions"]
+        path = str(ROOT / "examples" / "cabinet" / "regions.json")  # a file that exists and would fit
+        big = io.BytesIO()
+        Image.new("RGB", (6000, 6000)).save(big, "JPEG")
+        png = io.BytesIO()
+        Image.new("RGB", (64, 64)).save(png, "PNG")
+        bad = {f"regions {i}": self.look(regions=value) for i, value in enumerate(bad_regions(good, path))}
+        bad |= {f"show {value}": self.look(show=value) for value in ("spot9", "", path, None, 3, ["spot1"])}
+        bad |= {f"image {str(value)[:20]}": self.look(image=value) for value in ("", "x", path, None, 3, [1], base64.b64encode(big.getvalue()).decode(), base64.b64encode(png.getvalue()).decode(), base64.b64encode(IMAGE.read_bytes()[:900]).decode())}
+        bad |= {"empty": b"", "list": b"[]", "text": json.dumps(path).encode(), "null": b"null", "no JSON": b"{"}
+        self.assertEqual(self.ask("look", self.look())[0], 200)  # everything is loaded now
+        for name, body in bad.items():
+            with self.subTest(name), self.assertLogs("pilltracker", "WARNING") as log, opened() as files:
+                self.assertEqual(self.ask("look", body), (400, b""))
+            self.assertEqual(files, [], name)
+            self.assertNotIn("examples", str(log.output))
+        for length in ("1000001", "-1", "many", "9" * 5000):  # refused by its header, before anything is read
+            connection = http.client.HTTPConnection("127.0.0.1", self.server.server_port, timeout=10)
+            connection.putrequest("POST", "/look")
+            connection.putheader("Content-Length", length)
+            connection.endheaders()
+            self.assertEqual(connection.getresponse().status, 413)
+            connection.close()
         self.assertEqual(self.ask("other", b"")[0], 404)
 
 

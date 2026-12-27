@@ -36,14 +36,23 @@ def open_image(image):
     return image.resize((WIDTH, round(image.height * WIDTH / image.width)), Image.BILINEAR)
 
 
-def load_regions(regions):
-    """Read the regions: four corners each, as fractions of image width and height.
+def check_regions(regions):
+    """Check regions from outside without touching any file, and return them with all ten names.
 
-    The order is top left, bottom left, bottom right, top right. Instead of the seven
-    compartments you can give the corners of the whole row as "organizer".
+    Expects a dictionary with four corners each, as fractions of image width and height. The order
+    is top left, bottom left, bottom right, top right. Instead of the seven compartments you can give
+    the corners of the whole row as "organizer".
     """
     if not isinstance(regions, dict):
-        regions = json.loads(Path(regions).read_text(encoding="utf-8"))
+        raise ValueError("regions must be an object")
+    if any(name not in REGIONS and name != "organizer" for name in regions):
+        raise ValueError("regions contain an unknown name")
+    for name, corners in regions.items():
+        if not (isinstance(corners, (list, tuple)) and len(corners) == 4 and all(isinstance(p, (list, tuple)) and len(p) == 2 for p in corners)):
+            raise ValueError(f"{name} needs four corners with two numbers each")
+        # The range also rules out NaN and infinity
+        if not all(isinstance(v, (int, float)) and not isinstance(v, bool) and -10 <= v <= 10 for p in corners for v in p):
+            raise ValueError(f"{name} needs fractions of the image size")
     regions = dict(regions)
     if "organizer" in regions:
         tl, bl, br, tr = np.array(regions.pop("organizer"), dtype=float)
@@ -54,6 +63,18 @@ def load_regions(regions):
     if missing:
         raise ValueError(f"regions are missing: {', '.join(missing)}")
     return regions
+
+
+def load_regions(regions):
+    """Read the regions from a JSON file, or take them as a dictionary. Other names in it are ignored.
+
+    Text is treated as a file name. For regions from other people or programs use check_regions.
+    """
+    if not isinstance(regions, dict):
+        regions = json.loads(Path(regions).read_text(encoding="utf-8"))
+    if isinstance(regions, dict):
+        regions = {name: corners for name, corners in regions.items() if name in REGIONS or name == "organizer"}
+    return check_regions(regions)
 
 
 def crop(image, corners, size):

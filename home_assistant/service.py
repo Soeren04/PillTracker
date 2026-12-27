@@ -9,7 +9,6 @@ The page with the 3D cabinet is served by web.py.
 
 Nothing is retained at the broker. After a restart of Home Assistant the app introduces itself again.
 """
-import io
 import json
 import logging
 import os
@@ -28,11 +27,11 @@ import image_store
 import sources
 import web
 from explain import Explainer
-from pilltracker import COMPARTMENTS, CONTAINERS, DAYS, PillTracker, day_status, load_regions, onnxruntime
+from pilltracker import COMPARTMENTS, CONTAINERS, DAYS, PillTracker, check_regions, day_status, load_regions, onnxruntime
 
 log = logging.getLogger("pilltracker")
 HERE = pathlib.Path(__file__).resolve().parent
-VERSION, T = "1.0.0", "pilltracker"
+VERSION, T = "1.0.1", "pilltracker"
 DAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 MAX_AGE = 60  # seconds. Nobody waits for the answer any longer, so no image is taken either
 
@@ -72,7 +71,7 @@ def parse_day(day=None):
     if day in DAYS:
         return DAYS.index(day)
     if day not in tuple("1234567"):
-        raise ValueError("day must be mon to sun or 1 to 7")
+        raise sources.Refused("day must be mon to sun or 1 to 7")
     return int(day) - 1
 
 
@@ -108,7 +107,7 @@ class Service:
         options = options or {}
         self.client, self.url = client, options.get("home_assistant_url") or "http://homeassistant:8123"
         self.demo_regions = load_regions(sources.DEMO / "regions.json")
-        self.camera_regions = load_regions(json.loads(options["regions"])) if (options.get("regions") or "").strip() else None
+        self.camera_regions = check_regions(json.loads(options["regions"])) if (options.get("regions") or "").strip() else None
         self.tracker, self.benchmark_tracker, self.explainer = one_core_tracker(), one_core_tracker(), Explainer(one_core())
         self.requests, self.idle, self.stop, self.benchmark_lock = queue.Queue(maxsize=20), threading.Event(), threading.Event(), threading.Lock()
         self.idle.set()
@@ -156,7 +155,7 @@ class Service:
         """Return image, regions and day."""
         if "image" in request:
             if self.camera_regions is None:
-                raise ValueError("the setting regions is empty")
+                raise sources.Refused("the setting regions is empty")
             return image_store.CameraImage(sources.camera(self.url, request["image"])), self.camera_regions, day
         data, day = sources.demo(request.get("state"), day, request.get("shot") or 1)
         return image_store.CameraImage(data), self.demo_regions, day
@@ -167,13 +166,13 @@ class Service:
         try:
             day = parse_day(request.get("day"))
             image, regions, day = self.fetch(request, day)
-            result = self.tracker.detect(io.BytesIO(image.data), regions)
+            result = self.tracker.detect(sources.open_picture(image.data), regions)
             status = day_status(result, DAYS[day])
             shown = next(i for i in range(day + 1, 7) if result["compartments"][DAYS[i]] == "empty") if status == "wrong_day" else day
             answer = {"status": status, "day": DAYS[shown], "confidence": percent(result["regions"][COMPARTMENTS[shown]]["confidence"]),
                       "containers": result["containers"], "compartments": result["compartments"]}
         except Exception as error:  # e.g. camera offline, token expired, broken file
-            reason = f"HTTP {error.code}" if isinstance(error, urllib.error.HTTPError) else str(error) if type(error) is ValueError else type(error).__name__
+            reason = f"HTTP {error.code}" if isinstance(error, urllib.error.HTTPError) else str(error) if isinstance(error, sources.Refused) else type(error).__name__
             log.error("No usable image: %s", reason)
             answer = {"status": "unclear", "day": None if day is None else DAYS[day], "confidence": 0, "error": reason,
                       "containers": dict.fromkeys(CONTAINERS, "unclear"), "compartments": dict.fromkeys(DAYS, "unclear")}
